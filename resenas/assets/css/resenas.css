@@ -247,15 +247,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .review-filter--search input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
 .review-filter label, .review-filter select { color:#111; }
 /* Nota en las páginas individuales, al lado del título y con contraste alto. */
-/* Todas las reseñas comparten el mismo encabezado: título, nota y autor en líneas distintas. */
+/* Nota y autor comparten una fila en la columna de la fotografía. */
 /* El título se lee completo; la puntuación se conserva bajo él, en la
    columna de la fotografía, con suficiente espacio para las descendentes. */
 .article-title-row { display:block; margin:0; }
 .article-title-row h1 { display:block; max-width:none; margin:0; line-height:1.07; }
 .article-heading { padding-bottom:1.7rem; }
-.article-sidebar__meta { margin:0 0 1.4rem; }
-.article-sidebar__meta .article-title-rating { margin:0 0 .7rem; }
-.article-sidebar__meta .article-heading__by { margin:0; }
+.article-sidebar__meta { display:flex; align-items:center; gap:.55rem .75rem; margin:0 0 .75rem; }
+.article-sidebar__meta .article-title-rating { margin:0; }
+.article-sidebar__meta .article-heading__by { display:flex; flex:1 1 0; flex-wrap:wrap; align-items:center; gap:.2rem .55rem; min-width:0; margin:0; font-size:1rem; line-height:1.35; }
+.article-sidebar__author { min-width:0; }
+.article-sidebar__origin { display:inline-flex; align-items:center; gap:.35rem; color:#52606e; font-size:.76rem; font-weight:600; white-space:nowrap; }
+.article-sidebar__origin .author-country-flag { flex:0 0 auto; width:20px; height:14px; }
 .article-sidebar .article-photo { position:static; top:auto; }
 @media (min-width:691px) {
   /* El bloque que se fija es el ORIGINAL: nota, autor y fotografía.
@@ -263,7 +266,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
   .article-sidebar { position:sticky; top:clamp(6.4rem,12vh,7.8rem); align-self:start; }
   /* El valor se calcula a partir de la posición real de la fotografía.
      Misma regla para reseñas y reflexiones, sin excepciones por tipo. */
-  .article-body { margin-top:var(--r2d-photo-top, 6.1rem); }
+  .article-body { margin-top:var(--r2d-photo-top, 3.1rem); }
 }
 @media (max-width:690px) {
   .article-sidebar { position:static; }
@@ -491,7 +494,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
   .article-sidebar { top:6.25rem; }
   .article-sidebar .article-photo img,
   .article-sidebar .article-gallery__slide {
-    max-height:calc(100dvh - 15rem);
+    max-height:var(--r2d-sidebar-image-limit, calc(100dvh - 12rem));
     object-fit:contain;
   }
 }
@@ -826,7 +829,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
    El CSS global puede forzar overflow-x:hidden en body/main, y eso crea un
    contenedor de scroll que deja inoperante position:sticky. Se mantiene
    el bloque único (nota, autora y fotografía), sin duplicados y con las
-   mismas alturas originales. La aplicación se limita a escritorio. */
+     un cálculo de altura que aprovecha el espacio visible. Solo escritorio. */
 @media (min-width:691px) {
   body.review-article--sticky {
     overflow-x: clip !important;
@@ -846,7 +849,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
      elemento sticky supera la ventana, nunca llega a fijarse. */
   body.review-article--sticky .article-sidebar .article-photo img,
   body.review-article--sticky .article-sidebar .article-gallery__slide {
-    max-height: calc(100dvh - 15rem);
+    max-height: var(--r2d-sidebar-image-limit, calc(100dvh - 12rem));
     object-fit: contain;
   }
 }

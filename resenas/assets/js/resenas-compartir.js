@@ -285,11 +285,24 @@
     const update = () => {
       if (!desktop.matches) {
         layout.style.removeProperty('--r2d-photo-top');
+        sidebar.style.removeProperty('--r2d-sidebar-image-limit');
         return;
       }
-      const offset = photo.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+      const photoRect = photo.getBoundingClientRect();
+      const offset = photoRect.top - sidebar.getBoundingClientRect().top;
       if (Number.isFinite(offset) && offset >= 0) {
         layout.style.setProperty('--r2d-photo-top', offset.toFixed(2) + 'px');
+      }
+      // Reservar el espacio real de los datos y del marco, también si el
+      // nombre o el país pasan a una segunda línea al estrechar la ventana.
+      const image = Array.from(photo.querySelectorAll('img')).find(img => !img.hidden && img.getBoundingClientRect().height > 0);
+      if (image) {
+        const frameHeight = Math.max(0, photoRect.height - image.getBoundingClientRect().height);
+        const top = parseFloat(getComputedStyle(sidebar).top) || 0;
+        const limit = Math.max(90, Math.floor(window.innerHeight - top - offset - frameHeight - 16)) + 'px';
+        if (sidebar.style.getPropertyValue('--r2d-sidebar-image-limit') !== limit) {
+          sidebar.style.setProperty('--r2d-sidebar-image-limit', limit);
+        }
       }
     };
 
@@ -298,6 +311,7 @@
       const observer = new ResizeObserver(update);
       const meta = sidebar.querySelector('.article-sidebar__meta');
       if (meta) observer.observe(meta);
+      observer.observe(photo);
       observer.observe(sidebar);
     }
     window.addEventListener('resize', update, { passive: true });

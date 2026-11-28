@@ -443,17 +443,20 @@
     if (docked) {
       if (mini.parentElement !== sidebar) sidebar.appendChild(mini);
       document.body.classList.remove('r2d-reader-float-active');
+      // Aplicar primero el formato compacto para medir el marco sin el
+      // contador visible y evitar un encogimiento intermedio de la foto.
+      sidebar.classList.add('r2d-reader-has-dock');
       const photoRect = photograph.getBoundingClientRect();
       const image = Array.from(photograph.querySelectorAll('img')).find(img => !img.hidden && img.getBoundingClientRect().height > 0);
       if (image) {
         const imageHeight = image.getBoundingClientRect().height;
-        const frameHeight = photoRect.height - imageHeight;
+        const frameHeight = Math.max(0, photoRect.height - imageHeight);
         const abovePhoto = photoRect.top - sidebar.getBoundingClientRect().top;
         const top = parseFloat(getComputedStyle(sidebar).top) || safeTop + 12;
-        const available = window.innerHeight - top - abovePhoto - frameHeight - mini.getBoundingClientRect().height - 32;
+        const playerGap = parseFloat(getComputedStyle(mini).marginTop) || 0;
+        const available = window.innerHeight - top - abovePhoto - frameHeight - mini.getBoundingClientRect().height - playerGap - 20;
         const value = Math.max(90, Math.floor(available)) + 'px';
         if (sidebar.style.getPropertyValue('--r2d-reader-image-limit') !== value) sidebar.style.setProperty('--r2d-reader-image-limit', value);
-        sidebar.classList.add('r2d-reader-has-dock');
       }
     } else {
       if (mini.parentElement !== document.body) document.body.appendChild(mini);
